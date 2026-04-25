@@ -6,9 +6,12 @@ import compression from 'compression';
 import cors from 'cors';
 import '@shopify/shopify-api/adapters/node';
 import { shopifyApi } from '@shopify/shopify-api';
+import apiRoutes from './routes/api.js';
+import webhookRoutes from './routes/webhooks.js';
 
 const PORT = process.env.PORT || 3000;
 
+// إعداد Shopify API
 const shopify = shopifyApi({
   apiKey: process.env.SHOPIFY_API_KEY,
   apiSecretKey: process.env.SHOPIFY_API_SECRET,
@@ -19,14 +22,22 @@ const shopify = shopifyApi({
 });
 
 const app = express();
+
+// Middlewares
 app.use(compression());
 app.use(cors());
 app.use(express.json({
   verify: (req, res, buf) => { req.rawBody = buf; }
 }));
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('? Connected to MongoDB'))
-  .catch(err => console.error('? MongoDB Error:', err));
+// المسارات
+app.use('/api', apiRoutes);
+app.use('/webhooks', webhookRoutes);
 
-app.listen(PORT, () => console.log(`?? Server running on port ${PORT}`));
+// الاتصال بقاعدة البيانات
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log('✅ Connected to MongoDB'))
+  .catch(err => console.error('❌ MongoDB Error:', err));
+
+// تشغيل الخادم
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
